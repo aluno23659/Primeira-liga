@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
+// URL da API
 const SHEETY_TIMES_URL =
     "https://api.sheety.co/2825b77e17e40123d46884577780eecb/primeiraLiga/times";
 
+// modelo inicial do formulário
 const INITIAL_FORM = {
     xtId: "",
     times: "",
@@ -13,6 +15,7 @@ const INITIAL_FORM = {
 };
 
 function BackofficeTimes() {
+    // estados
     const [times, setTimes] = useState([]);
     const [loading, setLoading] = useState(true);
     const [erro, setErro] = useState("");
@@ -21,6 +24,7 @@ function BackofficeTimes() {
 
     const navigate = useNavigate();
 
+    // verifica login e carrega os times
     useEffect(() => {
         const token = localStorage.getItem("tokenAdmin");
         if (token !== "ok") {
@@ -32,8 +36,10 @@ function BackofficeTimes() {
             try {
                 setLoading(true);
                 setErro("");
+
                 const resp = await fetch(SHEETY_TIMES_URL);
                 const data = await resp.json();
+
                 setTimes(data.times || []);
             } catch (e) {
                 console.error(e);
@@ -46,15 +52,18 @@ function BackofficeTimes() {
         carregar();
     }, [navigate]);
 
+    // limpa o formulário
     function resetForm() {
         setForm(INITIAL_FORM);
         setEditId(null);
     }
 
+    // atualiza campos do formulário
     function handleChange(campo, valor) {
         setForm((prev) => ({ ...prev, [campo]: valor }));
     }
 
+    // salva ou edita um time
     async function handleSubmit(e) {
         e.preventDefault();
 
@@ -72,6 +81,7 @@ function BackofficeTimes() {
 
         try {
             setErro("");
+
             const method = editId ? "PUT" : "POST";
             const url = editId ? `${SHEETY_TIMES_URL}/${editId}` : SHEETY_TIMES_URL;
 
@@ -81,9 +91,10 @@ function BackofficeTimes() {
                 body: JSON.stringify(body),
             });
 
+            // limpa o formulário
             resetForm();
 
-            // recarregar lista
+            // recarrega a lista
             const resp = await fetch(SHEETY_TIMES_URL);
             const data = await resp.json();
             setTimes(data.times || []);
@@ -93,6 +104,7 @@ function BackofficeTimes() {
         }
     }
 
+    // preenche o formulário para edição
     function handleEdit(t) {
         setEditId(t.id);
         setForm({
@@ -104,15 +116,18 @@ function BackofficeTimes() {
         });
     }
 
+    // apaga um time
     async function handleDelete(id) {
         if (!window.confirm("Tem certeza que deseja apagar este time?")) return;
 
         try {
             setErro("");
+
             await fetch(`${SHEETY_TIMES_URL}/${id}`, { method: "DELETE" });
 
             const resp = await fetch(SHEETY_TIMES_URL);
             const data = await resp.json();
+
             setTimes(data.times || []);
         } catch (e) {
             console.error(e);
@@ -120,6 +135,7 @@ function BackofficeTimes() {
         }
     }
 
+    // logout
     function handleLogout() {
         localStorage.removeItem("tokenAdmin");
         navigate("/");
@@ -127,8 +143,10 @@ function BackofficeTimes() {
 
     return (
         <div className="container py-5 text-light">
+            {/* topo */}
             <div style={{ height: "60px" }} />
 
+            {/* header */}
             <div className="d-flex justify-content-between align-items-center mb-4">
                 <h2 className="mb-0">Backoffice - Gestão de Times</h2>
                 <button className="btn btn-outline-danger btn-sm" onClick={handleLogout}>
@@ -136,8 +154,10 @@ function BackofficeTimes() {
                 </button>
             </div>
 
+            {/* erro */}
             {erro && <div className="alert alert-danger">{erro}</div>}
 
+            {/* formulário */}
             <form onSubmit={handleSubmit} className="row g-3 mb-4">
                 <div className="col-12 col-md-2">
                     <label className="form-label">xtId (ID público)</label>
@@ -191,6 +211,7 @@ function BackofficeTimes() {
                     <button className="btn btn-success">
                         {editId ? "Guardar alterações" : "Adicionar time"}
                     </button>
+
                     {editId && (
                         <button
                             type="button"
@@ -203,6 +224,7 @@ function BackofficeTimes() {
                 </div>
             </form>
 
+            {/* tabela */}
             {loading ? (
                 <div className="text-center">
                     <div className="spinner-border text-danger" />
@@ -220,6 +242,7 @@ function BackofficeTimes() {
                                 <th style={{ width: "160px" }}>Ações</th>
                             </tr>
                         </thead>
+
                         <tbody>
                             {times.map((t) => (
                                 <tr key={t.id}>
@@ -237,10 +260,12 @@ function BackofficeTimes() {
                                             />
                                         )}
                                     </td>
+
                                     <td>{t.xtId}</td>
                                     <td>{t.times}</td>
                                     <td>{t.estadio}</td>
                                     <td>{t.likes ?? 0}</td>
+
                                     <td>
                                         <button
                                             className="btn btn-sm btn-warning me-2"
@@ -248,6 +273,7 @@ function BackofficeTimes() {
                                         >
                                             Editar
                                         </button>
+
                                         <button
                                             className="btn btn-sm btn-danger"
                                             onClick={() => handleDelete(t.id)}
@@ -258,6 +284,7 @@ function BackofficeTimes() {
                                 </tr>
                             ))}
 
+                            {/* nenhuma linha */}
                             {times.length === 0 && (
                                 <tr>
                                     <td colSpan="6" className="text-center text-muted">
